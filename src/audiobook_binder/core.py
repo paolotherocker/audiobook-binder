@@ -1,6 +1,5 @@
-#!/usr/bin/env python3
 """
-audiobook_binder.py
+audiobook_binder.core
 
 Combine a folder of chapter-based audio files into a single M4A
 audiobook file with embedded chapter markers.
@@ -15,40 +14,6 @@ across available CPU cores (using multiprocessing), which is much faster
 than encoding one single, long concatenated stream sequentially. The
 individually encoded chapters are then joined with a fast, lossless
 stream copy and the chapter markers are attached at that final step.
-
-Requires: ffmpeg and ffprobe (install via Homebrew on macOS), and the
-Python package "mutagen" (for reading embedded metadata tags across
-formats).
-
-    brew install ffmpeg
-    pip3 install mutagen
-
-Usage examples
---------------
-Using embedded metadata "title" tags as chapter titles (default behaviour):
-
-    python3 audiobook_binder.py -i ./chapters -o book.m4a
-
-Using file names as chapter titles instead:
-
-    python3 audiobook_binder.py -i ./chapters -o book.m4a --use-filenames
-
-Specify audiobook title/author tags on the final file, and re-encode bitrate:
-
-    python3 audiobook_binder.py -i ./chapters -o book.m4a \\
-        --title "Dune" --author "Frank Herbert" --bitrate 128k
-
-Clean up chapter titles (underscores -> spaces, strip leading zeros):
-
-    python3 audiobook_binder.py -i ./chapters -o book.m4a --use-filenames --clean-titles
-
-Control how many CPU cores are used for parallel encoding (default: all cores):
-
-    python3 audiobook_binder.py -i ./chapters -o book.m4a --jobs 4
-
-Show this help:
-
-    python3 audiobook_binder.py --help
 """
 
 import argparse
@@ -531,27 +496,28 @@ def run_final_concat(concat_path: Path, meta_path: Path, output_path: Path,
 def run() -> None:
     supported_list = ", ".join(sorted(SUPPORTED_AUDIO_EXTENSIONS))
     parser = argparse.ArgumentParser(
+        prog="audiobook-binder",
         description="Combine chapter-based audio files into a single M4A "
                      "audiobook with chapter markers. Accepts a range of "
                      "common input formats (MP3, M4A/M4B, AAC, FLAC, WAV, "
-                     "OGG, Opus, WMA, and more). Designed for macOS "
-                     "(Homebrew ffmpeg). Uses multiprocessing to encode "
-                     "chapters in parallel for a significant speed-up.",
+                     "OGG, Opus, WMA, and more). Uses multiprocessing to "
+                     "encode chapters in parallel for a significant "
+                     "speed-up.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
             "Examples:\n"
-            "  python3 audiobook_binder.py -i ~/Audiobooks/MyBook -o ~/Audiobooks/MyBook.m4a\n"
-            "  python3 audiobook_binder.py -i ./chapters -o book.m4a --use-filenames\n"
-            "  python3 audiobook_binder.py -i ./chapters -o book.m4a --title \"Dune\" "
+            "  audiobook-binder -i ~/Audiobooks/MyBook -o ~/Audiobooks/MyBook.m4a\n"
+            "  audiobook-binder -i ./chapters -o book.m4a --use-filenames\n"
+            "  audiobook-binder -i ./chapters -o book.m4a --title \"Dune\" "
             "--author \"Frank Herbert\" --bitrate 128k\n"
-            "  python3 audiobook_binder.py -i ./chapters -o book.m4a --use-filenames "
+            "  audiobook-binder -i ./chapters -o book.m4a --use-filenames "
             "--clean-titles\n"
-            "  python3 audiobook_binder.py -i ./chapters -o book.m4a --jobs 4\n"
-            "  python3 audiobook_binder.py -i ./chapters -o book.m4a --verbose\n\n"
+            "  audiobook-binder -i ./chapters -o book.m4a --jobs 4\n"
+            "  audiobook-binder -i ./chapters -o book.m4a --verbose\n\n"
             f"Supported input extensions:\n  {supported_list}\n\n"
-            "Setup on macOS:\n"
-            "  brew install ffmpeg\n"
-            "  pip3 install mutagen\n"
+            "Requires ffmpeg and ffprobe on your PATH:\n"
+            "  brew install ffmpeg   (macOS)\n"
+            "  apt install ffmpeg    (Debian/Ubuntu)\n"
         ),
     )
     parser.add_argument("-i", "--input", required=True, type=Path,
@@ -576,7 +542,7 @@ def run() -> None:
                               "Disabled by default.")
     parser.add_argument("-j", "--jobs", type=int, default=os.cpu_count() or 1,
                          help="Number of chapters to encode in parallel "
-                              "(default: number of CPU cores on this Mac).")
+                              "(default: number of CPU cores on this machine).")
     parser.add_argument("--verbose", action="store_true",
                          help="Show ffmpeg's raw console output during the "
                               "final join step, including the full chapter "

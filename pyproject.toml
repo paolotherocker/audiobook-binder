@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "audiobook-binder"
+version = "1.0.0"
+description = "Combine chapter-based audio files into a single M4A audiobook with embedded chapter markers."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [
+    { name = "Your Name" }
+]
+keywords = ["audiobook", "ffmpeg", "m4a", "m4b", "audio", "chapters", "mp3"]
+classifiers = [
+    "Environment :: Console",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Sound/Audio :: Conversion",
+]
+dependencies = [
+    "mutagen>=1.46",
+]
+
+[project.scripts]
+audiobook-binder = "audiobook_binder.core:main"
+
+[project.urls]
+Homepage = "https://github.com/yourusername/audiobook-binder"
+
+[tool.setuptools.packages.find]
+where = ["src"]
